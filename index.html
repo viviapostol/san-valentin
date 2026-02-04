@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>San Valentín 💘</title>
+
+  <style>
+    :root{
+      --pink:#ff6fb1;
+      --pink2:#ff8fc6;
+      --white:#ffffff;
+      --shadow: rgba(0,0,0,.15);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      height:100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow:hidden;
+      background: radial-gradient(circle at top, var(--pink2), var(--pink));
+      color: var(--white);
+    }
+
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:0.35;
+    }
+    .hearts span{
+      position:absolute;
+      font-size:22px;
+      filter: drop-shadow(0 6px 8px var(--shadow));
+      animation: floaty 5s ease-in-out infinite;
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0); }
+      50%{ transform: translateY(-10px); }
+    }
+
+    .big-heart{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:320px;
+      opacity:0.18;
+      pointer-events:none;
+      user-select:none;
+      text-shadow: 0 12px 30px var(--shadow);
+    }
+
+    .card{
+      position:relative;
+      z-index:2;
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:18px;
+      text-align:center;
+      padding:24px;
+    }
+
+    h1{
+      margin:0;
+      font-size:42px;
+      letter-spacing:0.5px;
+      text-shadow: 0 8px 18px var(--shadow);
+    }
+
+    .buttons{
+      position:relative;
+      width:min(520px, 92vw);
+      height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:18px;
+    }
+
+    button{
+      border:0;
+      padding:14px 26px;
+      font-size:20px;
+      border-radius:14px;
+      cursor:pointer;
+      box-shadow: 0 10px 22px var(--shadow);
+      transition: transform .08s ease, opacity .2s ease;
+      user-select:none;
+    }
+
+    #yesBtn{
+      background: #ffffff;
+      color: #ff2b8a;
+      font-weight:700;
+    }
+    #yesBtn:active{ transform: scale(0.98); }
+
+    #noBtn{
+      position:absolute;
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.6);
+      backdrop-filter: blur(6px);
+      left: 62%;
+      top: 32%;
+    }
+
+    .thanks{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:12px;
+      background: radial-gradient(circle at top, var(--pink2), var(--pink));
+      z-index:5;
+      padding:24px;
+      text-align:center;
+    }
+    .thanks h2{
+      margin:0;
+      font-size:44px;
+      text-shadow: 0 8px 18px var(--shadow);
+    }
+    .thanks p{
+      margin:0;
+      font-size:22px;
+      opacity:0.95;
+    }
+    .hint{
+      font-size:14px;
+      opacity:0.9;
+    }
+
+    .gif{
+      margin-top:16px;
+      width:280px;
+      border-radius:18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="big-heart">❤</div>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="card" id="main">
+    <h1>¿Quieres ser mi San Valentín? 🤍</h1>
+
+    <div class="buttons" id="arena">
+      <button id="yesBtn">Sí</button>
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="hint">(el “No” es tímido 😌)</div>
+  </div>
+
+  <div class="thanks" id="thanks">
+    <h2>Gracias 💖</h2>
+    <p>sos el mejor del mundo, besitos 😘</p>
+    <img class="gif" src="https://media.giphy.com/media/111ebonMs90YLu/giphy.gif" alt="festejo">
+  </div>
+
+  <script>
+    // corazones decorativos
+    const hearts = document.getElementById("hearts");
+    const positions = [
+      [5,10],[12,80],[18,25],[22,92],[35,6],[40,88],[55,10],[58,92],
+      [70,8],[74,86],[84,14],[88,90],[10,50],[90,50],[50,4],[50,96]
+    ];
+    positions.forEach(([top,left], i) => {
+      const s = document.createElement("span");
+      s.textContent = "❤";
+      s.style.top = top + "%";
+      s.style.left = left + "%";
+      s.style.fontSize = (18 + (i%5)*4) + "px";
+      s.style.animationDelay = (i * 0.15) + "s";
+      hearts.appendChild(s);
+    });
+
+    // NO que se escapa
+    const arena = document.getElementById("arena");
+    const noBtn = document.getElementById("noBtn");
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    arena.addEventListener("mousemove", (e) => {
+      const rect = arena.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      const b = noBtn.getBoundingClientRect();
+      const bx = (b.left - rect.left) + b.width/2;
+      const by = (b.top  - rect.top) + b.height/2;
+
+      const dist = Math.hypot(mx - bx, my - by);
+      if(dist < 120){
+        const maxLeft = rect.width - b.width;
+        const maxTop  = rect.height - b.height;
+
+        const nx = clamp(Math.random() * maxLeft, 0, maxLeft);
+        const ny = clamp(Math.random() * maxTop, 0, maxTop);
+
+        noBtn.style.left = nx + "px";
+        noBtn.style.top  = ny + "px";
+      }
+    });
+
+    noBtn.addEventListener("mouseenter", () => {
+      const rect = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      noBtn.style.left = (Math.random() * (rect.width - b.width)) + "px";
+      noBtn.style.top  = (Math.random() * (rect.height - b.height)) + "px";
+    });
+
+    // SÍ => gracias + gif
+    const yesBtn = document.getElementById("yesBtn");
+    const thanks = document.getElementById("thanks");
+    yesBtn.addEventListener("click", () => { thanks.style.display = "flex"; });
+
+    // cerrar tocando
+    thanks.addEventListener("click", () => { thanks.style.display = "none"; });
+  </script>
+</body>
+</html>
